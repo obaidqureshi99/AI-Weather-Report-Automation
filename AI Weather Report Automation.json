@@ -1,0 +1,140 @@
+{
+  "name": "AI Weather Report Automation",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "33043d59-271b-4ac0-b480-3d9bd6ec7485",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "url": "https://wttr.in/Abbottabad?format=j1",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        208,
+        0
+      ],
+      "id": "a6e7439e-e552-4851-a50f-721a12ec676d",
+      "name": "Weather Fetch"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-3.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-3.5-flash"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "={{ $json.data }}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {
+          "systemMessage": "=you are a data extraction and weather reporting assistant. I will give you a raw JSON response from a weather API. Your task:\n\nExtract only the useful information\n\nIgnore all unnecessary data\n\nCreate a short weather report\n\nExtract these fields:\n\nCity\n\nMaximum temperature (maxtempC)\n\nMinimum temperature (mintempC)\n\nChance of rain\n\nWeather condition description\n\nThen create a friendly weather report.\n\nRules:\n\nStart with \"Good Morning \"\n\nKeep it under 120 words\n\nSimple and human-like tone\n\nNo JSON output, only final message\n\nHere is the data:\n{{ $json.data }}\n\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        416,
+        0
+      ],
+      "id": "2e6b8579-ae44-4014-b192-32591f26fb29",
+      "name": "Information Extraction",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "LyP1CIHyVj2nfITC",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "ubaid01.qureshi@gmail.com",
+        "subject": "Todays weather report",
+        "emailType": "text",
+        "message": "={{ $json.content.parts[0].text }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        768,
+        0
+      ],
+      "id": "e86a90fc-b514-429c-b82f-b63345c81d26",
+      "name": "Send a message",
+      "webhookId": "baf6091b-69b5-4be1-b977-bff5b36fea4a",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "dT5OeS0iRwP5pAwF",
+          "name": "Gmail OAuth2 API"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Weather Fetch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Weather Fetch": {
+      "main": [
+        [
+          {
+            "node": "Information Extraction",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Information Extraction": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "cc12417a-cfc5-4f3e-a57e-39828dcf55cf",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "e3b59f259200bf4194f48fea536d4971fa1630a4a80d58b21700617ba63375b6"
+  },
+  "nodeGroups": [],
+  "id": "QaK9mfL6JIhTYjAX",
+  "tags": []
+}
